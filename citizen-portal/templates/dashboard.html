@@ -1,0 +1,44 @@
+{% extends "_base.html" %}
+
+{% block content %}
+<h3>Remote Digital Signature – ETSI CAdES Detached</h3>
+
+<hr>
+
+<!-- ================= SIGN ================= -->
+<h4>1. Ký số từ xa (Remote Signing)</h4>
+<p><i>Upload tài liệu để tạo chữ ký số (file không được lưu)</i></p>
+
+<form action="/sign" method="post" enctype="multipart/form-data">
+    <input type="file" name="document" required>
+    <br><br>
+    <button type="submit">Ký số</button>
+</form>
+
+<hr>
+
+<!-- ================= VERIFY ================= -->
+<h4>2. Xác minh chữ ký (Signature Verification)</h4>
+<p><i>Không upload file – chỉ xác minh chữ ký theo ETSI</i></p>
+
+<form action="/verify" method="post">
+    <input type="text" name="signing_id" placeholder="Signing ID" required>
+    <br><br>
+    <button type="submit">Verify chữ ký</button>
+</form>
+
+<hr>
+
+<!-- ================= INTEGRITY ================= -->
+<h4>3. Kiểm tra toàn vẹn tài liệu (Integrity Check)</h4>
+<p><i>Upload file để kiểm tra có bị chỉnh sửa sau khi ký</i></p>
+
+<form action="/integrity-check" method="post" enctype="multipart/form-data">
+    <input type="text" name="signing_id" placeholder="Signing ID" required>
+    <br><br>
+    <input type="file" name="document" required>
+    <br><br>
+    <button type="submit">Kiểm tra toàn vẹn</button>
+</form>
+
+{% endblock %}

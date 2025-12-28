@@ -1,0 +1,23 @@
+{% extends "_base.html" %}
+
+{% block content %}
+<div class="container">
+
+    <div class="section-title">
+        NỘP HỒ SƠ HÀNH CHÍNH ĐIỆN TỬ
+    </div>
+
+    <div class="info-box">
+        Vui lòng tải lên văn bản cần ký số.
+        Hệ thống sẽ hiển thị giá trị băm để công dân xác nhận trước khi ký.
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        <label>Chọn văn bản (PDF):</label><br><br>
+        <input type="file" name="document" required>
+        <br><br>
+        <button type="submit">Tiếp tục</button>
+    </form>
+
+</div>
+{% endblock %}

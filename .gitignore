@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+venv/
+*.pyc
+
+# Secrets & keys
+*.key
+*.p12
+*.pem
+*.crt
+PKI/
+tsp/keys/
+
+# Docker
+postgres_data/
+
+# OS
+.DS_Store
+Thumbs.db

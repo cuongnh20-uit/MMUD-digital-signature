@@ -1,0 +1,23 @@
+{% extends "_base.html" %}
+
+{% block content %}
+
+<h3>Xác minh chữ ký số</h3>
+
+<form method="POST" action="/verify" enctype="multipart/form-data">
+
+    <p>
+        <label><b>Signing ID:</b></label><br>
+        <input type="text" name="signing_id" required style="width:100%">
+    </p>
+
+    <p>
+        <label><b>Tải lại tài liệu gốc:</b></label><br>
+        <input type="file" name="document" required>
+    </p>
+
+    <button type="submit">Xác minh</button>
+
+</form>
+
+{% endblock %}

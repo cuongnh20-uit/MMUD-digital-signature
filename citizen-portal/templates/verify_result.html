@@ -1,0 +1,39 @@
+{% extends "_base.html" %}
+
+{% block content %}
+<h3>Kết quả xác minh chữ ký (ETSI)</h3>
+
+<hr>
+
+{% if is_valid %}
+    <p style="color:green;">
+        <b>✔ Chữ ký hợp lệ</b>
+    </p>
+    <p>
+        Chữ ký được xác minh thành công theo chuẩn ETSI.<br>
+        Chữ ký khớp với chứng thư và dữ liệu đã ký.
+    </p>
+{% else %}
+    <p style="color:red;">
+        <b>✘ Chữ ký không hợp lệ</b>
+    </p>
+    <p>
+        Chữ ký không khớp hoặc chứng thư không hợp lệ.
+    </p>
+{% endif %}
+
+<hr>
+
+<p><b>Signing ID:</b><br>{{ signing_id }}</p>
+
+<hr>
+
+<p style="color:#555;">
+    <i>
+        Xác minh chữ ký không kiểm tra việc tài liệu có bị chỉnh sửa.<br>
+        Để kiểm tra chỉnh sửa sau khi ký, hãy dùng chức năng Integrity Check.
+    </i>
+</p>
+
+<a href="/">← Quay lại Dashboard</a>
+{% endblock %}

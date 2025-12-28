@@ -1,0 +1,493 @@
+citizen-portal/
+├─ app.py
+├─ auth.py
+├─ sign.py
+├─ config.py
+├─ requirements.txt
+├─ uploads/
+├─ templates/
+│  ├─ login.html
+│  ├─ dashboard.html
+│  ├─ upload.html
+│  ├─ sign.html
+│  └─ result.html
+└─ static/
+   └─ bootstrap.min.css
+=================================================
+
+Digital-Signature-Project/
+├── docker-compose.yml   👈 FILE NÀY
+├── tsp/                 👈 Cloud Signing Server
+│   ├── Dockerfile
+│   ├── app.py
+│   ├── requirements.txt
+│   └── keys/
+│       ├── signer.key
+│       ├── signer.crt
+│       └── ca.crt
+├── citizen-portal/      👈 Web client (Flask)
+│   ├── app.py
+│   ├── templates/
+│   └── static/
+└── docs/
+
+
+Container tsp-service crash do lỗi import oqs / Signature / ML-DSA chưa init được
+
+=> Docker vẫn build OK
+=> Nhưng container chết ngay khi run
+
+Namespace collision attack / dependency confusion between cryptographic and non-cryptographic Python packages named oqs.
+
+Name: oqs
+Version: 0.10.2
+Summary: OQS (Open Quick Script)
+Author: Infuzu
+❌ Đây là OQS = Open Quick Script
+❌ KHÔNG liên quan gì đến post-quantum crypto
+❌ KHÔNG có Signature, ML-DSA, Dilithium
+
+Vì vậy lỗi này là 100% ĐÚNG:
+
+text
+Copy code
+AttributeError: module 'oqs' has no attribute 'Signature'
+✅ THƯ VIỆN ĐÚNG PHẢI DÙNG
+Bạn PHẢI dùng:
+
+pyoqs (Python binding chính thức của Open Quantum Safe)
+nhưng khi đổi lại thư viện thì vẫn crash không đọc được đúng thư viện có thê do viết app sai cách hoặc là do gì đó dẫn
+đến sự nhầm lẫn giữ Open Quantum Safe và thư viện open Quick Script
+
+
+PS E:\Disk Data\Th.S\uit\Digital-Signature-Project\PKI> openssl req -x509 `
+>>   -new `
+>>   -key root/root_ca.key `
+>>   -sha256 `
+>>   -days 3650 `
+>>   -out root/root_ca.pem
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [AU]:VN
+State or Province Name (full name) [Some-State]:Ho Chi Minh 
+Locality Name (eg, city) []:Ho Chi Minh
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:MMUD
+Organizational Unit Name (eg, section) []:DIGITAL-SIGNATURE
+Common Name (e.g. server FQDN or YOUR name) []:CITIZEN-PORTAL
+Email Address []:cuongnh.20@grad.uit.edu.vn
+
+==================================================================================================
+
+E:\Disk Data\Th.S\uit\Digital-Signature-Project\PKI> openssl req -new `
+>>   -key users/nguyen_van_a.key `
+>>   -out users/nguyen_van_a.csr
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [AU]:VN
+State or Province Name (full name) [Some-State]:Ho Chi Minh
+Locality Name (eg, city) []:Ho Chi Minh
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:MMUD
+Organizational Unit Name (eg, section) []:DIGITAL-SIGNATURE
+Common Name (e.g. server FQDN or YOUR name) []:Nguyen Van A
+Email Address []:NVA@gmail.com
+
+Please enter the following 'extra' attributes
+to be sent with your certificate request
+A challenge password []:123456
+An optional company name []:Nguyen Van A
+
+Nguyen Van A 
+Enter PEM pass phrase:123456
+
+
+Portal ký PDF
+
+Portal ký hash (SHA-256) để demo (khuyến nghị cho PoC) : check
+
+Module authentication (Keycloak/OpenID Connect) is prepared but not fully activated in the PoC, as the focus is on digital signature workflow.
+
+-----------------------------------------------------------
+Hiện giờ bạn KHÔNG ký file, 
+Ký giá trị băm (hash) của file
+
+Luồng hiện tại là:
+
+File (PDF / DOC)
+   ↓
+Hash (SHA-256)
+   ↓
+TSP ký RSA(hash)
+   ↓
+Trả về: chữ ký + cert
+
+
+➡️ Không có file mới được sinh ra
+➡️ Không có file để tải về
+➡️ Chữ ký tồn tại độc lập với file
+📌 Đây gọi là:
+Detached digital signature (chữ ký tách rời)
+---------------------------------------------------------------------------------------------------
+Muốn kiểm tra:
+Lấy lại file
+Hash lại
+Verify chữ ký
+Nếu đúng → file chưa bị sửa
+--------------------------------------------------------
+Vậy chữ ký số THỰC SỰ nằm ở đâu trong PDF?
+
+Trong hệ thống thật (chính phủ, ngân hàng):
+
+🔐 PDF được ký theo chuẩn PAdES
+Bên trong file PDF có:
+/ByteRange
+/Contents
+CMS / PKCS#7 signature
+Cert chain
+Timestamp (RFC 3161)
+📌 Khi mở bằng Adobe Reader:
+Hiện “✔ Signature valid”
+Hiện chữ ký đồ họa
+Nhưng phần đồ họa chỉ là phụ
+
+
+Verify chữ ký”   dùng để làm gì
+Để chứng minh:
+
+“File này được ký bởi TSP, chưa bị thay đổi, tại thời điểm T.”
+Verify sẽ:
+Hash lại file
+Dùng public key từ cert
+Kiểm tra RSA signature
+
+Hiện tại tôi đang triển khai detached digital signature, trong đó chữ ký được gắn logic với file thông qua hash, không nhúng trực tiếp vào PDF. Phần chữ ký hiển thị trong các cổng dịch vụ công chỉ là biểu diễn trực quan, không phải bản chất mật mã của chữ ký số.
+
+Hệ thống sử dụng mô hình detached digital signature, trong đó chữ ký được tạo trên giá trị băm của tài liệu. Việc xác minh chữ ký được thực hiện độc lập bằng cách tái tạo giá trị băm của tài liệu và kiểm tra chữ ký RSA bằng khóa công khai trích xuất từ chứng thư số của TSP. Cách tiếp cận này phản ánh chính xác nguyên lý hoạt động của chữ ký số trong hạ tầng PKI.
+
+
+Although the certificate was transmitted in Base64 form, it actually encapsulated a PEM-encoded X.509 certificate. Attempting to parse it as DER caused ASN.1 decoding failures.
+Mặc dù chứng chỉ được truyền ở dạng Base64 nhưng thực tế nó đã gói gọn chứng chỉ X.509 được mã hóa PEM. Cố gắng phân tích cú pháp dưới dạng DER đã gây ra lỗi giải mã ASN.1.
+
+Dịch vụ ký trên đám mây thực hiện ký trên hàm băm tài liệu được tính toán trước. Vì vậy, trong quá trình xác minh, người xác minh phải tránh băm lại tài liệu gốc. Nếu không, hàm băm kép không khớp sẽ xảy ra, dẫn đến việc xác minh chữ ký không hợp lệ.
+
+In the prototype, signing context is temporarily stored in server-side session for usability demonstration. In a production deployment, session storage must be moved to a secure backend (e.g., Redis) and sensitive document data must not be stored client-side
+Trong nguyên mẫu, ngữ cảnh ký được lưu trữ tạm thời trong phiên phía máy chủ để trình diễn khả năng sử dụng. Trong quá trình triển khai sản xuất, bộ lưu trữ phiên phải được chuyển sang phần phụ trợ an toàn (ví dụ: Redis) và dữ liệu tài liệu nhạy cảm không được lưu trữ phía máy khách
+
+signing_store.py trong thực tế kho lưu trữ này sẽ được thay thế bằng cơ sở dữ liệu an toàn hoặc kho lưu trữ đối tượng
+
+
+[Upload file]
+      ↓
+Portal: hash = SHA256(file_bytes)
+      ↓
+Portal → TSP: gửi HASH
+      ↓
+TSP: ký HASH bằng private key
+      ↓
+Portal: lưu {hash, signature, signer_cert} bằng signing_id
+      ↓
+User upload lại file
+      ↓
+Portal: hash_lại = SHA256(file_bytes_mới)
+      ↓
+Compare hash_lại == hash_đã_ký
+      ↓
+RSA verify(signature, hash)
+
+
+Lỗi nằm ở chỗ TSP đã ký cái KHÁC với cái mà portal đang verify
+Hash khi verify là BẮT BUỘC,
+
+
+4️⃣ QUAY LẠI PORTAL – SIGNING_STORE
+
+Portal lưu:
+
+file_hash  ← do TSP tính
+signature
+signer_cert
+
+
+📌 Portal KHÔNG đảm bảo file hash lúc verify giống file hash lúc TSP ký
+
+
+⚠️ LỖI KIẾN TRÚC CHÍNH XÁC
+👉 Portal không kiểm soát dữ liệu được ký
+Thành phần	Ai hash?	Ai ký?
+File	TSP	TSP
+Hash lưu	TSP	–
+Verify	Portal	–
+
+📌 Portal đang verify thứ mà nó không tự tạo hash
+
+V. LỖI NGUY HIỂM HƠN (VỀ MẶT HỌC THUẬT)
+
+Hiện tại:
+
+Portal tin TSP hoàn toàn, kể cả hash
+
+⛔ Điều này vi phạm mô hình Remote Signing chuẩn ETSI:
+
+📌 Chuẩn đúng:
+
+Client/Portal hash
+
+TSP chỉ ký hash
+
+TSP KHÔNG được thấy nội dung file
+
+1️⃣ Portal hash file
+digest = hashes.Hash(hashes.SHA256())
+digest.update(file_bytes)
+file_hash = digest.finalize()
+
+2️⃣ Portal gửi HASH sang TSP
+{
+  "hash": "<base64>"
+}
+
+3️⃣ TSP chỉ ký HASH
+signature = private_key.sign(
+    file_hash,
+    padding.PKCS1v15(),
+    hashes.SHA256()
+)
+
+4️⃣ Portal lưu:
+file_hash (do portal tạo)
+signature
+signer_cert
+
+5️⃣ Verify
+hash(file upload) == stored_hash ?
+verify(signature, stored_hash)
+
+
+Portal tự hash file
+
+TSP chỉ ký HASH – không bao giờ thấy file
+
+Verify luôn hash lại file rồi so & verify chữ ký trên HASH
+[Portal]
+  file → SHA256 → hash
+  └── gửi hash → [TSP]
+
+[TSP]
+  sign(hash) → signature + cert
+
+[Portal]
+  lưu: hash + signature + cert
+
+[Verify]
+  upload file → hash'
+  hash' == hash ?
+  verify(signature, hash)
+
+
+
+
+  2️⃣ Kiến trúc chuẩn ETSI Remote Signing (tóm tắt chuẩn)
+
+Theo ETSI EN 419 241 / 411 / 421:
+
+Các thực thể PHẢI tách rời
+Thành phần	Vai trò
+Citizen Portal	Giao diện, KHÔNG giữ private key
+Remote Signing Service (RSS / TSP)	Ký bằng private key trong HSM
+CA / PKI	Cấp chứng thư
+User Certificate	Gắn với người ký
+Signing Key	Thuộc TSP hoặc QSCD
+
+
+
+ách test ĐÚNG trên Windows (PowerShell)
+
+Invoke-RestMethod `
+  -Uri http://localhost:8000/api/sign `
+  -Method POST `
+  -ContentType "application/json" `
+  -Body '{"hash":"dGVzdA=="}'
+
+  Theo chuẩn ETSI, tên nào là ĐÚNG?
+
+Theo ETSI / RFC / thực tế hệ thống ký số:
+
+Signer Certificate:
+→ chứng thư chứa public key dùng để ký
+
+Issuer Certificate:
+→ CA cấp cert (root / intermediate)
+
+Trong hệ thống Remote Signing:
+
+
+Trong PoC, trường signer_cert đôi khi được hiển thị dưới tên issuer_cert do đặt tên biến ở tầng giao diện. Tuy nhiên về mặt kiến trúc ETSI Remote Signing, đây là chứng thư người ký (Signer Certificate), chứa public key dùng để xác minh chữ ký, không phải chứng thư CA phát hành.
+
+Portal hash file trước
+
+ Portal gửi document_hash
+
+ TSP ký trên hash
+
+ Verify dùng lại hash từ file upload
+
+ Không gửi file cho TSP ❌
+
+
+3 câu hỏi cốt lõi:
+
+1️⃣ File này đã từng được ký chưa?
+2️⃣ Chữ ký có hợp lệ không?
+3️⃣ File có bị chỉnh sửa sau khi ký hay không?
+
+ETSI KHÔNG có khái niệm “file tự mang chữ ký” trong remote signing thuần (không phải PDF PAdES).
+
+✅ Cách ĐÚNG theo ETSI Remote Signing
+
+File đã được ký khi và chỉ khi tồn tại một Signing Record cho nó
+
+🔐 Signing Record gồm:
+{
+  signing_id,
+  document_hash,
+  signature,
+  signer_cert,
+  signing_time
+}
+
+đang làm detached CMS khong phải PAdES vì embedded (PAdES/XAdES) chỉ khi có bước embedding
+CAdES Detached (Detached CMS signature)
+(KHÔNG phải Attached, KHÔNG phải PAdES)
+
+Kiến trúc đang dùng
+File → hash → gửi TSP
+TSP → sign(hash)
+Portal → lưu signing record
+
+Signing Record:
+{
+  signing_id,
+  document_hash,
+  signature,
+  signer_cert,
+  timestamp,
+  ocsp
+}
+
+📌 Đây chính là ETSI DSS evidence record
+
+Trong quy trình ký từ xa đã triển khai, chữ ký được tạo dưới dạng các đối tượng CADES tách rời theo kiến ​​trúc ký từ
+xa ETSI. Hàm băm tài liệu đã ký, giá trị chữ ký và bằng chứng xác thực liên quan được lưu trữ riêng biệt với chính 
+tài liệu đó.Xác minh tính toàn vẹn của tài liệu và xác thực chữ ký được coi là hai quy trình độc lập.
+
+Khi nào thì “file tự mang chữ ký”?
+Chỉ trong các trường hợp sau :
+Dạng	Có embed
+PAdES	✅
+XAdES Enveloped	✅
+CAdES Attached	⚠️ ít dùng
+Remote signing thuần	❌
+
+
+
+ký hash, lưu signature riêng, file nằm ngoài
+⟹ Detached CMS theo ETSI
+
+📌 Trong ETSI remote signing:
+
+Detached signature là mặc định
+
+II. Kiến trúc đang dùng ( ETSI)
+[User]
+  │ upload file
+  ▼
+[Portal]
+  │ hash(file)
+  │ → gửi hash
+  ▼
+[TSP / Remote Signing]
+  │ sign(hash)
+  ▼
+[Portal]
+  │ store:
+  │ - document_hash
+  │ - signature (CMS detached)
+  │ - signer_cert
+  │ - timestamp
+
+CAdES Detached (CMS detached):
+
+Thành phần	Vai trò
+File gốc	KHÔNG lưu trong hệ thống ký
+file_hash	Canonical representation của nội dung
+signature	Chữ ký RSA trên file_hash
+signer_cert	Chứng thư người ký
+Verify	BẮT BUỘC upload lại file
+
+1usser tạo sẳn
+KHÔNG thiếu nếu bạn xác định đây là Remote Signing (Server-side signing)
+CÓ thiếu nếu bạn claim đây là Client-side / Citizen signature
+
+Trong đồ án:
+
+đang demo kỹ thuật ký
+
+Không demo IAM
+
+----------------------------------------------------------------------------------
+🔵 MÔ HÌNH A — Remote Signing (Khuyên dùng cho đồ án)                            |
+Kiến trúc                                                                        |
+User A ─┐                                                                        |
+User B ─┼─> Portal ──> TSP (1 signer.key)                                        | 
+User C ─┘                                                                        |
+                                                                                 |
+Đặc điểm                                                                         |
+                                                                                  |
+❌ Không cần .p12 cho mỗi user                                                    |
+                                                                                  |
+✅ Mọi chữ ký đều:                                                                |
+                                                                                    |
+do TSP ký                                                                           |
+                                                                                    |
+phân biệt bằng:                                                                     |
+                                                                                  |
+user_id                                                                           |
+                                                                                  |
+signing_id                                                                        |
+                                                                                  |
+metadata                                                
+📌 Dùng khi:
+Chính phủ
+Cổng dịch vụ công
+Ký tập trung
+✔️ Phù hợp đồ án hiện tại nhất
+
+🟢 MÔ HÌNH B — Client-side signing (Citizen ký)
+Kiến trúc
+User A (.p12) → ký
+User B (.p12) → ký                                                               |
+User C (.p12) → ký                                                               |
+                                                                                 |
+Cách làm                                                                         |
+                                                                                   |
+👉 Với mỗi user:                                                                |
+                                                                                 |
+Tạo keypair
+                                                                                   |
+Issue cert
+
+Export .p12                                                                       |     
+=----------------------------------------------------------------------------------
+
+
+
+

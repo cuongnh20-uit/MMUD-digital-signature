@@ -1,0 +1,25 @@
+{% extends "_base.html" %}
+
+{% block content %}
+<h3>Integrity Check Result</h3>
+
+<hr>
+
+<p><b>Signing ID:</b> {{ signing_id }}</p>
+
+{% if is_intact %}
+    <p style="color: green;">
+        ✔ Document integrity preserved<br>
+        The uploaded document matches the originally signed hash.
+    </p>
+{% else %}
+    <p style="color: red;">
+        ✖ Document integrity violated<br>
+        The uploaded document has been modified after signing.
+    </p>
+{% endif %}
+
+<hr>
+
+<a href="/">← Back to dashboard</a>
+{% endblock %}

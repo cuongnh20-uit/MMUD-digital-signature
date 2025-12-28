@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: ejbca
+      POSTGRES_USER: ejbca
+      POSTGRES_PASSWORD: mysecretpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/ejbca
+      KC_DB_USERNAME: ejbca
+      KC_DB_PASSWORD: mysecretpassword
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY: "edge"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - internal-net
+
+  ejbca:
+    image: keyfactor/ejbca-ce:latest
+    container_name: ejbca
+    hostname: localhost
+    ports:
+      - "8443:8443"
+      - "8081:8080"
+    environment:
+      DATABASE_JDBC_URL: jdbc:postgresql://postgres:5432/ejbca
+      DATABASE_USER: ejbca
+      DATABASE_PASSWORD: mysecretpassword
+      SUPERADMIN_PASSWORD: ejbca123
+      WEBSERVICE_ALLOW_NON_Local: "true"
+    depends_on:
+      - postgres
+    networks:
+      - internal-net
+
+  # === RSA CLOUD SIGNING SERVICE (CHÍNH THỨC) ===
+  tsp-rsa:
+    build:
+      context: ./tsp-rsa
+    container_name: tsp-rsa
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./PKI/tsp:/keys:ro
+    networks:
+      - internal-net
+
+networks:
+  internal-net:
+    driver: bridge
+
+volumes:
+  postgres_data:

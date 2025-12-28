@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}MMUD – Digital Signature{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dvc.css') }}">
+</head>
+
+<body>
+
+<div class="page-wrapper">
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="header">
+            MMUD-DIGITAL-SIGNATURE
+        </div>
+
+        <!-- MENU (nếu có) -->
+        {% block menu %}{% endblock %}
+
+        <!-- CONTENT -->
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            Đồ án NT2205 – Cryptography · PoC · Không sử dụng dữ liệu thật
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

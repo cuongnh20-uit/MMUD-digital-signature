@@ -1,0 +1,125 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #e5e5e5;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ===== WRAPPER CHÍNH ===== */
+.page-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+/* ===== KHUNG TRANG ===== */
+.page-container {
+    width: 1100px;           
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* ===== HEADER ===== */
+.header {
+    background: #0b6cb7;
+    color: white;
+    padding: 12px 20px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+/* ===== CONTENT ===== */
+.content {
+    padding: 20px;
+}
+
+/* ===== SECTION TITLE ===== */
+.section-title {
+    background: #fdecc8;
+    padding: 6px 10px;
+    border-left: 4px solid #cc0000;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+/* ===== FORM ===== */
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+input[type="text"],
+input[type="file"] {
+    padding: 6px;
+    width: 250px;
+}
+
+button {
+    background: #0b6cb7;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+
+/* ===== TABLE ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th {
+    background: #0b90d1;
+    color: white;
+    padding: 8px;
+    border: 1px solid #ccc;
+}
+
+td {
+    padding: 8px;
+    border: 1px solid #ccc;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background: #f5f7f9;
+    padding: 15px;
+    font-size: 13px;
+    border-top: 1px solid #ccc;
+}
+
+/* ===== LOGIN ===== */
+.login-box {
+    width: 360px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    background: #fff;
+}
+
+.login-box h3 {
+    margin-top: 0;
+    text-align: center;
+}
+
+.login-box label {
+    width: 120px;
+    display: inline-block;
+}
+
+/* ===== BUTTON ===== */
+.btn-primary {
+    display: inline-block;
+    margin-top: 10px;
+    background: #0b6cb7;
+    color: white;
+    padding: 6px 14px;
+    text-decoration: none;
+}

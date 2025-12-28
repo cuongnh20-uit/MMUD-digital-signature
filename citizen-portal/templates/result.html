@@ -1,0 +1,13 @@
+<h3>Verification Result</h3>
+
+<ul>
+  <li><b>Hash match:</b> {{ hash_match }}</li>
+  <li><b>Signature valid:</b> {{ sig_valid }}</li>
+  <li><b>Signer certificate:</b> {{ cert_subject }}</li>
+</ul>
+
+{% if hash_match and sig_valid %}
+  <p style="color:green">✔ Document is authentic and unmodified</p>
+{% else %}
+  <p style="color:red">✘ Verification failed</p>
+{% endif %}

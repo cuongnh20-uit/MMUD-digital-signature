@@ -1,0 +1,42 @@
+{% extends "_base.html" %}
+
+{% block content %}
+<h3>Kết quả ký số từ xa (ETSI CAdES Detached)</h3>
+
+<hr>
+
+<p style="color:green;">
+    <b>✔ Ký số thành công</b>
+</p>
+
+<p>
+    Chữ ký được tạo bởi dịch vụ ký số từ xa.<br>
+    Tài liệu <b>không được lưu</b> tại hệ thống.
+</p>
+
+<hr>
+
+<h4>Thông tin chữ ký</h4>
+
+<p><b>Signing ID:</b><br>{{ signing_id }}</p>
+
+<p><b>Thuật toán:</b><br>{{ algorithm }}</p>
+
+<p><b>Signature (Base64):</b></p>
+<textarea rows="4" readonly>{{ signature }}</textarea>
+
+<p><b>Signer Certificate (Base64):</b></p>
+<textarea rows="4" readonly>{{ signer_cert }}</textarea>
+
+<hr>
+
+<p style="color:#555;">
+    <i>
+        Signing ID dùng để:<br>
+        – Xác minh chữ ký (Verify)<br>
+        – Kiểm tra toàn vẹn tài liệu (Integrity Check)
+    </i>
+</p>
+
+<a href="/">← Quay lại Dashboard</a>
+{% endblock %}
